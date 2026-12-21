@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Write A Book</title>
+    <script>
+      // Before anything is drawn: the theme and the chosen mode (see src/ui/theme.ts)
+      document.documentElement.dataset.theme = "forest";
+      document.documentElement.dataset.mode = localStorage.getItem("wab.mode") === "dark" ? "dark" : "light";
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/app-icon.svg" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

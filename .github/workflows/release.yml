@@ -1,0 +1,72 @@
+name: Release
+
+# A version tag (v1.2.3) builds the installers and leaves them in a draft release, to review before publishing.
+# Run by hand, it only builds them and keeps them as files of the run.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            args: --bundles nsis
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin --bundles dmg
+          - name: macOS (Intel)
+            os: macos-latest
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin --bundles dmg
+          # The oldest one available: the app runs on that version of the system libraries or later
+          - name: Linux
+            os: ubuntu-22.04
+            args: --bundles deb,rpm,appimage
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf xdg-utils
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: ${{ matrix.args }}
+          # Without a tag, these are empty and nothing is published
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          releaseName: ${{ github.ref_type == 'tag' && format('Write A Book {0}', github.ref_name) || '' }}
+          releaseBody: |
+            Which file to download / Qué archivo descargar:
+
+            - **Windows**: `…-setup.exe`
+            - **Mac**: `…_aarch64.dmg` (Apple M1 or later / Apple M1 o posterior) · `…_x64.dmg` (Intel)
+            - **Linux**: `….deb` (Ubuntu, Debian, Mint) · `….rpm` (Fedora) · `….AppImage` (any other / cualquier otra)
+
+            The first time, Windows and macOS may warn that the app isn't signed: [how to open it](https://github.com/${{ github.repository }}#install).
+            La primera vez, Windows y macOS pueden avisar que la app no está firmada: [cómo abrirla](https://github.com/${{ github.repository }}/blob/main/README.es.md#instalar).
+          releaseDraft: true
+          uploadUpdaterJson: false
+          uploadWorkflowArtifacts: ${{ github.ref_type != 'tag' }}

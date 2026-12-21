@@ -1,0 +1,63 @@
+/* Entity editor: links to places, territories, relations between characters */
+
+.link-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.link-empty { margin: 0; font-size: var(--text-sm); color: var(--ink-3); font-style: italic; }
+.link-row { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
+.link-name {
+  flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 2px; border: none; background: none;
+  text-align: left; font: 600 var(--text-sm) / 1.3 var(--font-ui); color: var(--ink-1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.link-name:hover { color: var(--accent); }
+.link-name:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
+.link-kind { width: 132px; flex-shrink: 0; }
+.link-kind--lead { width: 128px; }
+.link-add { margin-top: var(--space-1); }
+/* Territories of a place (one or several) */
+.territories { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.territories__none { font-size: var(--text-sm); color: var(--ink-3); font-style: italic; }
+.territories__add .ui-select { box-shadow: inset 0 0 0 1px var(--line); background: transparent; color: var(--ink-3); }
+.territory-chip { gap: 2px; padding: 0 4px 0 12px; }
+.territory-chip:hover { border-color: var(--line); color: var(--ink-1); background: var(--bg-2); }
+.territory-chip__name { padding: 0; border: none; background: none; color: inherit; font: inherit; }
+.territory-chip__name:focus-visible, .territory-chip__x:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-xs); }
+.territory-chip__x {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: none; border-radius: 50%;
+  background: none; color: var(--ink-3);
+}
+.territory-chip__x:hover { background: var(--bg-4); color: var(--ink-1); }
+.link-add .ui-select { box-shadow: inset 0 0 0 1px var(--line); background: transparent; border-style: dashed; color: var(--ink-3); }
+.link-add .ui-select__placeholder { color: var(--ink-2); }
+.entity-links { margin-top: var(--space-2); }
+.link-block { display: flex; flex-direction: column; gap: 6px; }
+.link-reason { padding-left: 34px; }
+.link-reason .ui-input { padding: 6px 10px; font-size: var(--text-sm); }
+.link-inherited { margin-top: var(--space-3); display: flex; flex-direction: column; gap: 4px; }
+.link-inherited h5 { margin: 0 0 4px; font: 600 var(--text-xs) / 1.2 var(--font-ui); color: var(--ink-3); }
+.link-row--inherited { min-height: 30px; }
+.link-row--inherited .link-name { font-weight: 500; color: var(--ink-2); flex: 0 1 auto; }
+.link-via { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-kind--role { width: 178px; }
+.link-add--pair { display: flex; align-items: center; gap: var(--space-2); }
+.link-add--pair > .ui-select, .link-add--pair > div:last-child { flex: 1; }
+.link-add .link-kind .ui-select { border-style: solid; box-shadow: none; background: var(--bg-2); color: var(--ink-1); }
+.link-footer { margin-top: var(--space-2); }
+/* Hand-typed relation kind ("Otra…", Other): same size as the select */
+.role-free {
+  display: flex; align-items: center; width: 100%; border-radius: var(--radius-sm);
+  background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--dur);
+}
+.role-free:focus-within { box-shadow: inset 0 0 0 1px var(--accent), var(--focus-ring); }
+.role-free__input {
+  flex: 1; min-width: 0; padding: 5px 0 5px 10px; border: none; outline: none; background: none;
+  font: 500 var(--text-sm) / 1.4 var(--font-ui); color: var(--ink-1);
+}
+.role-free__input::placeholder { color: var(--ink-3); font-style: italic; }
+.role-free__toggle {
+  flex-shrink: 0; display: grid; place-items: center; width: 28px; align-self: stretch; padding: 0; border: none;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: none; color: var(--ink-3); cursor: pointer;
+}
+.role-free__toggle:hover { color: var(--ink-1); background: var(--bg-3); }
+.role-free__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Entity: events of a character (or place, group…) in order */
+.link-type { margin-left: auto; font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; }

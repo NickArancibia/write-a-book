@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <!-- Ícono de Write A Book: pluma dibujada con un solo trazo de latón sobre el verde de la app (tema Bosque), sin contorno. Fuente de todos los tamaños: npx tauri icon src-tauri/icons/source/icon.svg -->
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18261f"/><stop offset="1" stop-color="#0f1713"/></linearGradient></defs>
+<rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/><g transform="translate(250 262) scale(1.12) translate(-262 -250)"><g transform="translate(176 418) rotate(36)" fill="none" stroke="#d4a84f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2,-100 C-34,-128 -64,-196 -61,-262 C-58,-318 -22,-376 24,-404 C44,-356 52,-298 46,-240 C41,-184 24,-136 2,-100"/>
+  <path d="M-60,-230 L-30,-210"/>
+  <path d="M2,-100 Q9,-230 22,-372"/>
+  <path d="M2,-100 L0,0"/>
+</g></g></svg>

@@ -1,0 +1,10 @@
+/* App layout (sidebar column + main area) */
+
+.layout {
+  display: grid; grid-template-columns: 272px 1fr; height: 100%;
+  transition: grid-template-columns var(--dur-slow) var(--ease-out);
+}
+.layout--collapsed { grid-template-columns: 44px 1fr; }
+.layout--collapsed .side-shell__panel { opacity: 0; }
+.layout--collapsed .side-rail { opacity: 1; pointer-events: auto; transition-delay: 120ms; }
+.main { overflow-y: auto; background: var(--bg-1); }

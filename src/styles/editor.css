@@ -1,0 +1,111 @@
+/* Text editor (TipTap): rich text, find bar, format toolbar, spellchecker */
+
+/* The selection menu is positioned inside this box, so it follows the text when scrolling */
+.rich-host { position: relative; }
+.rich { outline: none; color: var(--ink-1); font-family: var(--font-prose); overflow-wrap: break-word; }
+.rich--field {
+  min-height: 64px; padding: 9px 12px; border-radius: var(--radius-md); background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line); font-size: var(--text-lg); line-height: 1.65;
+  transition: box-shadow var(--dur-fast), background var(--dur-fast);
+}
+.rich--field:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.rich--field:focus { background: var(--bg-3); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px var(--accent-softer); }
+.rich--page { min-height: 60vh; font-size: 1.12rem; line-height: 1.85; }
+.rich > * { margin: 0; }
+.rich > * + * { margin-top: 0.85em; }
+.rich--page > * + * { margin-top: 1.1em; }
+.rich h1, .rich h2, .rich h3 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); line-height: 1.25; margin: 1.2em 0 0.4em; }
+.rich h1 { font-size: 1.6em; }
+.rich h2 { font-size: 1.35em; }
+.rich h3 { font-size: 1.15em; }
+.rich ul, .rich ol { margin: 0.4em 0; padding-left: 1.4em; }
+.rich li > p, .rich li > * + * { margin: 0; }
+.rich li + li { margin-top: 0.2em; }
+.rich li::marker { color: var(--accent); }
+.rich blockquote { margin: 0.8em 0; padding-left: 1em; border-left: 2px solid var(--line-strong); color: var(--ink-2); font-style: italic; }
+.rich hr { border: none; height: 1px; margin: 1.6em 0; background: var(--line-strong); }
+.rich strong { font-weight: 650; }
+.rich code { font-size: 0.9em; padding: 1px 5px; border-radius: var(--radius-xs); background: var(--bg-3); }
+.rich p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--ink-3); opacity: 0.8;
+}
+/* Spellchecker (the amber wavy line is for to-dos; this one is red and thinner) */
+.spell-error {
+  text-decoration: underline wavy var(--rust);
+  text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-skip-ink: none;
+}
+/* Grammar suggestions */
+.grammar-error {
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-skip-ink: none;
+}
+.grammar-dialog { max-width: 440px; }
+.grammar-dialog p { margin: 0 0 var(--space-3); }
+.grammar-dialog__link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: none; border-radius: var(--radius-xs); background: none; font: 600 var(--text-sm) / 1.4 var(--font-ui); color: var(--accent); }
+.grammar-dialog__link:hover { color: var(--accent-hover); }
+.grammar-dialog__link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Comments: only backgrounds and shadows, so the lines break the same with or without them */
+.comment-mark { background: var(--comment-soft); box-shadow: inset 0 -1.5px var(--comment); }
+.comment-open { background: var(--comment-strong); }
+.comment-card {
+  position: absolute; z-index: 15; width: 260px; padding: var(--space-2); border-radius: var(--radius-md); background: var(--bg-3); box-shadow: var(--shadow-pop);
+  font-family: var(--font-ui); animation: ui-pop-in var(--dur) var(--ease-out);
+}
+.comment-card .ui-textarea--field { max-height: 240px; overflow-y: auto; font-size: var(--text-md); line-height: 1.5; }
+.comment-card__actions { display: flex; align-items: center; gap: 4px; margin-top: var(--space-2); }
+.comment-card__space { flex: 1; }
+/* Ctrl+F matches */
+.find-match { background: var(--accent-soft); border-radius: 2px; box-shadow: 0 0 0 1px var(--accent-soft); }
+.find-match.is-active { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--accent); }
+.find-bar {
+  position: sticky; top: var(--space-3); z-index: 20; float: right; display: flex; flex-direction: column; gap: 4px;
+  width: min(480px, 100%); margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 0 0; padding: 4px 4px 4px var(--space-3);
+  border-radius: var(--radius-md); background: var(--bg-3); box-shadow: var(--shadow-pop);
+  animation: ui-pop-in var(--dur) var(--ease-out);
+}
+.find-bar__row { display: flex; align-items: center; gap: 2px; }
+.find-bar__row .ui-btn { margin-left: 4px; }
+.find-bar__options { display: flex; flex-wrap: wrap; gap: 4px var(--space-4); padding: 2px 0 6px 22px; }
+.find-bar__options .ui-checkbox__label { font-size: var(--text-xs); color: var(--ink-2); }
+.find-bar__done { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 2px 22px; border-top: 1px solid var(--line); font-size: var(--text-xs); color: var(--ink-2); }
+.find-bar__icon { flex-shrink: 0; color: var(--ink-3); }
+.find-bar__row input { flex: 1; min-width: 0; height: 30px; padding: 0 var(--space-2); border: none; outline: none; background: none; color: var(--ink-1); font: 500 var(--text-sm) var(--font-ui); }
+.find-bar__count { flex-shrink: 0; padding: 0 var(--space-2); font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; }
+.format-toolbar.ui-toolbar { max-width: 100%; flex-wrap: wrap; justify-content: center; row-gap: 4px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.toolbar-popover { display: inline-flex; }
+.toolbar-popover .ui-toolbar__btn { gap: 3px; }
+.toolbar-panel { display: flex; flex-direction: column; gap: 4px; }
+.toolbar-panel__row { display: flex; gap: 2px; }
+.toolbar-panel--list { gap: var(--space-3); font-size: var(--text-sm); }
+.toolbar-panel__note { margin: 0; font-size: var(--text-xs); line-height: 1.45; color: var(--ink-3); }
+.format-toolbar__select .ui-select { height: 30px; padding: 0 8px; background: transparent; box-shadow: none; }
+.format-toolbar__select .ui-select:hover { background: var(--bg-4); }
+.format-toolbar__select--style { width: 106px; }
+.format-toolbar__select--font { width: 132px; }
+.format-toolbar__select--size { width: 62px; }
+/* Manuscript text uses the book format (--book-* variables) */
+.rich--manuscript {
+  min-height: 60vh; font-family: var(--book-font); font-size: var(--book-size); line-height: var(--book-leading);
+  text-align: var(--book-align); hyphens: auto;
+}
+/* Lines must break the same in the editor and in the text laid out without it (page counts, reading view, PDF):
+   these are the rules TipTap and the browser only apply to an open editor. */
+.rich--manuscript {
+  white-space: pre-wrap; white-space: break-spaces; overflow-wrap: break-word; line-break: after-white-space; -webkit-line-break: after-white-space;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0;
+}
+.rich--manuscript > * + * { margin-top: 1em; }
+.rich--manuscript > p + p { margin-top: var(--book-spacing); }
+/* Classic indentation: not on the first paragraph nor after a heading, quote or separator */
+.rich--manuscript > p { text-indent: var(--book-indent); }
+.rich--manuscript > p:first-child,
+.rich--manuscript > :is(h1, h2, h3, blockquote, hr, ul, ol) + p { text-indent: 0; }
+.rich--manuscript h1 { text-align: center; font-size: 1.7em; margin: 1.4em 0 0.8em; }
+.rich--manuscript h2 { font-size: 1.3em; }
+.rich--manuscript mark { color: inherit; border-radius: 2px; padding: 0 1px; }
+.rich mark { color: inherit; border-radius: 2px; }
+.rich--manuscript > :is(h1, h2, h3, blockquote, hr, ul, ol) + .page-gap + p { text-indent: 0; }
+/* Scene separator: centered asterism, as in printed books */
+.rich--manuscript hr { height: auto; margin: 0.9em 0 !important; background: none; border: none; text-align: center; overflow: visible; line-height: 1; }
+.rich--manuscript hr::after { content: "*\2003*\2003*"; color: var(--ink-2); font-size: 1.15em; }
+.rich--manuscript hr.ProseMirror-selectednode::after { color: var(--accent); }

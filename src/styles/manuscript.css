@@ -1,0 +1,54 @@
+/* Chapter manuscript and page view */
+
+.manuscript-page { max-width: 860px; }
+.unpaged { display: contents; }
+.paged { position: relative; width: var(--page-w); margin: 0 auto; }
+.paged__sheets { position: absolute; inset: 0; pointer-events: none; }
+.paged__sheet {
+  position: absolute; left: 0; width: var(--page-w); height: var(--page-h); border-radius: 3px;
+  background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line), 0 2px 10px rgb(0 0 0 / 0.25);
+}
+.paged__num {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--page-mb) / 2 - 0.6em); text-align: center;
+  font: 400 calc(var(--book-size) * 0.78) / 1 var(--book-font); color: var(--ink-3); font-variant-numeric: oldstyle-nums;
+}
+.paged .rich--manuscript {
+  position: relative; min-height: var(--page-h);
+  padding: calc(var(--page-mt) + var(--head-h, 0px)) var(--page-mr) var(--page-mb) var(--page-ml);
+}
+/* The chapter's title, at the top of its first page (page view, reading view and PDF; see chapterLayout.ts) */
+.chapter-head { position: relative; padding: calc(var(--page-h) * 0.08) 0 calc(var(--book-size) * 2.2); hyphens: none; text-align: center; text-indent: 0; }
+.chapter-head__title {
+  min-height: 1.25em; font: var(--display-weight) calc(var(--book-size) * 1.7) / 1.25 var(--font-display);
+  letter-spacing: var(--display-tracking); overflow-wrap: break-word; white-space: pre-wrap; color: var(--ink-1);
+}
+.chapter-head__label {
+  position: absolute; left: 0; right: 0; top: calc(var(--page-h) * 0.08 - var(--book-size) * 2);
+  font: 400 calc(var(--book-size) * 0.85) / 1.4 var(--book-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2);
+}
+.rich--manuscript > .chapter-head + p { margin-top: 0; text-indent: 0; }
+/* While editing it's over the page, and the text leaves room for it (--head-h) */
+.chapter-head--edit { position: absolute; z-index: 1; top: var(--page-mt); left: var(--page-ml); right: var(--page-mr); }
+.chapter-head--edit .chapter-head__title.ui-textarea {
+  display: block; width: 100%; margin: 0 0 -2px; padding: 0; border: none; border-radius: 0; resize: none; overflow: hidden;
+  background: none; box-shadow: none; text-align: center; outline: none;
+}
+.chapter-head--edit .chapter-head__title.ui-textarea::placeholder { color: var(--ink-3); opacity: 0.6; }
+.paged .rich--manuscript:focus-visible { outline: none; }
+.page-gap { pointer-events: none; user-select: none; }
+.page-gap--block { display: block; margin: 0 !important; overflow: hidden; }
+.page-gap__space { display: inline-block; width: 100%; vertical-align: top; overflow: hidden; }
+/* WebKit fills the space between selected content with the selection color (Ctrl+A crossed the gap
+   between pages). With overflow: hidden each separator paints its own selection, which is transparent here. */
+.page-gap::selection, .page-gap *::selection { background: transparent; }
+/* It still filled everything between the selected content (margins and gaps between pages): on pages the
+   native selection is invisible and drawn separately, one rectangle per line (selectionLayer.ts). */
+.paged .rich--manuscript::selection, .paged .rich--manuscript *::selection { background: transparent; }
+.paged__selection { position: absolute; inset: 0; pointer-events: none; }
+.paged__selection-box { position: absolute; background: rgb(212 168 79 / 0.32); }
+.page-gap__hyphen { text-indent: 0; }
+/* Whatever starts a page gets no top margin; indentation follows the usual rule */
+.paged:not(.is-measuring) .rich--manuscript > .page-gap + * { margin-top: 0 !important; }
+/* While measuring where to break, the text is drawn as if there were no separators */
+.paged.is-measuring .page-gap { display: none !important; }
+.paged.is-measuring .rich--manuscript > p + .page-gap + p { margin-top: var(--book-spacing); }

@@ -1,0 +1,11 @@
+name: An idea / Una idea
+description: Suggest something / Proponer algo
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help you write? / ¿Qué te ayudaría a escribir?
+      description: Tell us what you're trying to do, more than how you'd solve it. English or Spanish. / Contá qué querés hacer, más que cómo lo resolverías. En inglés o en español.
+    validations:
+      required: true

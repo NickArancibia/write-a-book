@@ -1,0 +1,86 @@
+/*
+ * Write A Book — design system tokens.
+ * The whole app uses ONLY these variables: no ad-hoc colors, sizes or shadows.
+ * "Bosque" (forest) theme: deep green night, brass and capitalized headings.
+ * The mode is applied with data-mode="dark|light" on <html> (see theme.ts).
+ */
+
+/* ===================== Base (shared by all themes) ===================== */
+:root {
+  --text-2xs: 0.68rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.84rem;
+  --text-md: 0.94rem;
+  --text-lg: 1.06rem;
+  --text-xl: 1.3rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.35rem;
+  --text-4xl: 3.2rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --space-7: 40px;
+  --space-8: 56px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 110ms;
+  --dur: 190ms;
+  --dur-slow: 320ms;
+
+  --radius-pill: 999px;
+  --label-size: var(--text-2xs);
+}
+
+/* ===================== Bosque: deep green night + brass ===================== */
+:root[data-theme="forest"] {
+  --font-ui: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Cinzel Variable", "Trajan Pro", serif;
+  --font-prose: "Newsreader Variable", Georgia, serif;
+  --display-weight: 600;
+  --display-tracking: 0.02em;
+  --display-variation: normal;
+  --label-font: var(--font-ui);
+  --label-weight: 650;
+  --tracking-caps: 0.12em;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+:root[data-theme="forest"][data-mode="dark"] {
+  --bg-0: #0a100d; --bg-1: #0f1713; --bg-2: #141e19; --bg-3: #1b2721; --bg-4: #23322a;
+  --line: #24332b; --line-strong: #36493e;
+  --ink-1: #e8e6d6; --ink-2: #a9b0a0; --ink-3: #74806f;
+  --accent: #d4a84f; --accent-hover: #e3bb66; --accent-press: #b88f3e;
+  --accent-soft: #2e2a17; --accent-softer: #222214; --on-accent: #1d1606;
+  --primary: #b09a4e; --primary-hover: #bda75b; --primary-press: #9c8842; --on-primary: #14140a; --thumb: var(--bg-4);
+  --amber: #e0b062; --amber-soft: #33301a; --rust: #e07a68; --rust-soft: #36201b; --on-rust: #240f0b; --blue: #7fb0cf;
+  --comment: rgb(132 184 140 / 0.6); --comment-soft: rgb(132 184 140 / 0.16); --comment-strong: rgb(132 184 140 / 0.34);
+  --shadow-1: 0 1px 0 rgb(220 255 230 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-2: 0 6px 20px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 0 0 1px var(--line-strong), 0 20px 44px -8px rgb(0 0 0 / 0.7);
+  --focus-ring: 0 0 0 2px var(--bg-1), 0 0 0 4px rgb(212 168 79 / 0.65);
+  --grain-opacity: 0.04;
+  color-scheme: dark;
+}
+:root[data-theme="forest"][data-mode="light"] {
+  --bg-0: #e2e6d9; --bg-1: #edefe6; --bg-2: #f6f7f1; --bg-3: #fefefb; --bg-4: #e0e5d6;
+  --line: #d3d9c8; --line-strong: #b0baa2;
+  --ink-1: #18241d; --ink-2: #435246; --ink-3: #616d5b;
+  --accent: #8a6420; --accent-hover: #765518; --accent-press: #634713;
+  --accent-soft: #ece1c4; --accent-softer: #f2ead6; --on-accent: #fffaf0;
+  --primary: #d8c88a; --primary-hover: #cebc77; --primary-press: #c3b068; --on-primary: #2b2405; --thumb: var(--bg-3);
+  --amber: #9a6a14; --amber-soft: #efe0b8; --rust: #a83a2a; --rust-soft: #f1d6cc; --on-rust: #fff8f2; --blue: #2f6f96;
+  --comment: rgb(64 118 82 / 0.6); --comment-soft: rgb(64 118 82 / 0.13); --comment-strong: rgb(64 118 82 / 0.28);
+  --shadow-1: 0 1px 2px rgb(20 40 30 / 0.08);
+  --shadow-2: 0 6px 18px rgb(20 40 30 / 0.1);
+  --shadow-pop: 0 0 0 1px var(--line-strong), 0 18px 40px -10px rgb(20 40 30 / 0.28);
+  --focus-ring: 0 0 0 2px var(--bg-1), 0 0 0 4px rgb(138 100 32 / 0.5);
+  --grain-opacity: 0.03;
+  color-scheme: light;
+}

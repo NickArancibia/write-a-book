@@ -1,0 +1,66 @@
+/* Relations view (family tree and network) */
+
+.rel-view {
+  --rel-familia: var(--accent); --rel-pareja: #d0899c; --rel-guia: #7fa3bb; --rel-afecto: #8fb179; --rel-conflicto: var(--rust); --rel-otro: var(--ink-3);
+  display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg-0);
+}
+.rel-head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); background: var(--bg-1); }
+.rel-title { margin: 0; font: 600 var(--text-lg) / 1 var(--font-display); letter-spacing: 0.04em; color: var(--ink-1); }
+.rel-head__spacer { flex: 1; }
+.rel-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: default; }
+.rel-svg { display: block; }
+.rel-edge { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity var(--dur), stroke-width var(--dur); }
+.rel-edge.is-dim { opacity: 0.12; }
+.rel-edge.is-active { stroke-width: 3; }
+.rel-edge--tree { stroke-width: 1.6; }
+.rel-edge--couple { stroke-width: 3; }
+.rel-edge--dashed { stroke-dasharray: 5 6; }
+.rel-edge--family { stroke: var(--rel-familia); }
+.rel-edge--partner { stroke: var(--rel-pareja); }
+.rel-edge--guidance { stroke: var(--rel-guia); }
+.rel-edge--affection { stroke: var(--rel-afecto); }
+.rel-edge--conflict { stroke: var(--rel-conflicto); }
+.rel-edge--other { stroke: var(--rel-otro); stroke-dasharray: 2 5; }
+.rel-node { cursor: pointer; transition: opacity var(--dur); }
+.rel-node.is-dim { opacity: 0.3; }
+.rel-node__card { fill: var(--bg-2); stroke: var(--line-strong); stroke-width: 1; transition: fill var(--dur), stroke var(--dur); }
+.rel-node:hover .rel-node__card, .rel-node.is-active .rel-node__card { fill: var(--bg-3); stroke: var(--ink-3); }
+.rel-node.is-focus .rel-node__card { stroke: var(--accent); stroke-width: 1.5; }
+.rel-node__initials { font: 700 10.5px var(--font-ui); fill: #10160f; pointer-events: none; }
+.rel-node__name { font: 600 13px var(--font-ui); fill: var(--ink-1); pointer-events: none; }
+.rel-tag { pointer-events: none; }
+.rel-tag rect { fill: var(--bg-1); stroke-width: 1.2; }
+.rel-tag text { font: 600 11px var(--font-ui); fill: var(--ink-1); }
+.rel-tag--family rect { stroke: var(--rel-familia); }
+.rel-tag--partner rect { stroke: var(--rel-pareja); }
+.rel-tag--guidance rect { stroke: var(--rel-guia); }
+.rel-tag--affection rect { stroke: var(--rel-afecto); }
+.rel-tag--conflict rect { stroke: var(--rel-conflicto); }
+.rel-tag--other rect { stroke: var(--rel-otro); }
+.rel-legend {
+  position: absolute; top: var(--space-4); left: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-1); max-width: calc(100% - 2 * var(--space-4));
+  padding: 6px; border-radius: var(--radius-md); background: var(--bg-1); box-shadow: var(--shadow-pop);
+}
+.rel-legend__item {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: none; border-radius: var(--radius-sm);
+  background: none; font: 600 var(--text-xs) var(--font-ui); color: var(--ink-1); cursor: pointer;
+}
+.rel-legend__item:hover { background: var(--bg-3); }
+.rel-legend__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.rel-legend__item.is-off { color: var(--ink-3); }
+.rel-legend__item.is-off .rel-legend__swatch { opacity: 0.3; }
+.rel-legend__swatch { width: 16px; height: 0; border-top: 3px solid; border-color: currentColor; }
+.rel-legend__swatch.rel-edge--family { color: var(--rel-familia); }
+.rel-legend__swatch.rel-edge--partner { color: var(--rel-pareja); }
+.rel-legend__swatch.rel-edge--guidance { color: var(--rel-guia); }
+.rel-legend__swatch.rel-edge--affection { color: var(--rel-afecto); }
+.rel-legend__swatch.rel-edge--conflict { color: var(--rel-conflicto); }
+.rel-legend__swatch.rel-edge--other { color: var(--rel-otro); border-top-style: dotted; }
+.rel-foot {
+  position: absolute; left: var(--space-4); bottom: var(--space-3); display: flex; gap: var(--space-4);
+  font: 500 var(--text-xs) var(--font-ui); color: var(--ink-3); pointer-events: none;
+}
+.rel-foot__muted { font-style: italic; }
+.rel-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); height: 100%; padding: var(--space-6); text-align: center; color: var(--ink-3); font-size: var(--text-sm); }
+.rel-empty p { margin: 0; max-width: 420px; }
+.rel-empty__title { font: 600 var(--text-md) var(--font-ui); color: var(--ink-2); }

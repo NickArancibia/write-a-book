@@ -1,0 +1,9 @@
+/* Automatic copies of a project */
+
+.backups { list-style: none; margin: var(--space-4) 0 0; padding: 0; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--line); }
+.backups__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); }
+.backups__row + .backups__row { border-top: 1px solid var(--line); }
+.backups__date { font-size: var(--text-sm); color: var(--ink-1); }
+.backups__date::first-letter { text-transform: uppercase; }
+.backups__empty { margin-top: var(--space-4) !important; color: var(--ink-3); }
+.backups__error { margin-top: var(--space-3) !important; color: var(--rust); font-size: var(--text-sm); }

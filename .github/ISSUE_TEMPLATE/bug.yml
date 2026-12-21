@@ -1,0 +1,28 @@
+name: Something doesn't work / Algo no funciona
+description: Report a problem / Contar un problema
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Spanish. Please don't paste parts of your book you wouldn't want to be public.
+        Podés escribir en inglés o en español. No pegues partes de tu libro que no quieras que sean públicas.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: What you were doing, what you expected and what happened instead. A screenshot helps. / Qué estabas haciendo, qué esperabas y qué pasó. Una captura ayuda.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System / Sistema
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version / Versión de la app
+      description: The one in the name of the file you downloaded. / La que figura en el nombre del archivo que descargaste.
