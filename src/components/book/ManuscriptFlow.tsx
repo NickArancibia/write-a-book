@@ -17,6 +17,8 @@ import type { Place, Visible } from "./ManuscriptView";
 const NEAR = 1400;
 /** Delay between one chapter and the next when bringing in all of them (to search) */
 const BRING_IN_MS = 30;
+/** Bringing in a chapter is felt while typing: it waits for a pause this long */
+const TYPING_PAUSE_MS = 500;
 /** Typical stored length of a page of text, for the chapters not counted yet */
 const CHARS_PER_PAGE = 2200;
 /** Space left above a chapter when jumping to it */
@@ -80,10 +82,17 @@ export function ManuscriptFlow({ chapters, contents, pages, first, geometry, jum
   // Ctrl+F searches the whole book: bring in every chapter, little by little, starting with what's on screen
   const [searching, setSearching] = useState(false);
   const [brought, setBrought] = useState(0);
+  const lastKey = useRef(0);
+  useEffect(() => { if (searching) lastKey.current = performance.now(); }, [searching]);
   useEffect(() => {
     if (!searching) { setBrought(0); return; }
     if (brought >= idsRef.current.length) return;
-    const timer = setTimeout(() => setBrought((n) => n + 1), BRING_IN_MS);
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const pause = lastKey.current + TYPING_PAUSE_MS - performance.now();
+      if (pause > 0) timer = setTimeout(next, pause); else setBrought((n) => n + 1);
+    };
+    timer = setTimeout(next, BRING_IN_MS);
     return () => clearTimeout(timer);
   }, [searching, brought]);
 
@@ -162,7 +171,7 @@ export function ManuscriptFlow({ chapters, contents, pages, first, geometry, jum
 
   return (
     <FindProvider>
-      <div className="flow-area">
+      <div className="flow-area" onKeyDownCapture={() => { lastKey.current = performance.now(); }}>
         <FindBar onOpenChange={setSearching} loading={brought < ids.length} />
         <div ref={scroller} className="flow" data-scroller onScroll={track}
           onFocus={(e) => {

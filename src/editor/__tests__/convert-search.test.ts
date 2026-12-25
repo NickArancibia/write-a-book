@@ -4,7 +4,7 @@ import { getSchema } from "@tiptap/core";
 import { markdownToJSON, parseRich, isRich } from "../convert";
 import { collectPending } from "../pending";
 import { schemaExtensions } from "../extensions";
-import { findTextMatches } from "../search";
+import { findTextMatches, type FindOptions } from "../search";
 
 describe("markdownToJSON", () => {
   it("converts lists and turns hand-written pending items into marks", () => {
@@ -53,5 +53,17 @@ describe("findTextMatches", () => {
     const cross = findTextMatches(d, "de valm");
     expect(d.textBetween(cross[0].from, cross[0].to)).toBe("de Valm");
     expect(findTextMatches(d, "")).toEqual([]);
+  });
+
+  it("finds the right places again when the text or the options change", () => {
+    const p = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+    const before = node({ type: "doc", content: [p("El faro"), p("él y el mar")] });
+    const words = (d: typeof before, options?: FindOptions) => findTextMatches(d, "el", options).map((m) => d.textBetween(m.from, m.to));
+    expect(words(before)).toEqual(["El", "él", "el"]);
+    expect(words(before, { wholeWords: false, accents: true, cases: false })).toEqual(["El", "el"]);
+    expect(words(before)).toEqual(["El", "él", "el"]);
+    // The same paragraphs, further down
+    const after = node({ type: "doc", content: [p("Un comienzo nuevo")] }).content.append(before.content);
+    expect(words(before.copy(after))).toEqual(["El", "él", "el"]);
   });
 });

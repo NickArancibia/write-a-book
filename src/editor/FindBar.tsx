@@ -19,6 +19,9 @@ interface Hit extends TextRange {
 /** Careful by default when replacing: "Ana" shouldn't touch "mañana", nor "el" change "él" */
 const REPLACE_OPTIONS: FindOptions = { wholeWords: true, accents: true, cases: false };
 
+/** Pause in the typing before searching: the letters come first */
+const SEARCH_DELAY_MS = 180;
+
 interface Replaced {
   count: number;
   /** Texts changed, as they were left */
@@ -36,6 +39,9 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  /** What's being searched: `query` once the typing pauses */
+  const [searched, setSearched] = useState("");
+  const waiting = query !== searched;
   const [hits, setHits] = useState<Hit[]>([]);
   const [active, setActive] = useState(0);
   const replacing = useFindReplace((s) => s.on);
@@ -57,6 +63,12 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
 
   useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
 
+  useEffect(() => {
+    if (!query) { setSearched(""); return; }
+    const timer = setTimeout(() => setSearched(query), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   const collect = useCallback((): Hit[] => {
     if (!registry) return [];
     const out: Hit[] = [];
@@ -70,7 +82,7 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
   // Apply the search to all editors
   useEffect(() => {
     if (!registry) return;
-    const q = open ? query : "";
+    const q = open ? searched : "";
     let changed = false;
     for (const e of registry.editors()) {
       const st = searchKey.getState(e.state);
@@ -84,7 +96,7 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
     const at = sameQuery ? currentRef.current : undefined;
     setHits(next);
     setActive(Math.max(0, at ? next.findIndex((h) => h.editor === at.editor && h.from === at.from) : 0));
-  }, [query, options, open, registry, registry?.version, collect]);
+  }, [searched, options, open, registry, registry?.version, collect]);
 
   // If the text changes while searching, recompute
   useEffect(() => {
@@ -140,7 +152,7 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
   /** Replaces the match on screen and goes to the next one */
   const replaceOne = () => {
     const hit = hits[active];
-    if (!registry || !hit || hit.editor.isDestroyed) return;
+    if (waiting || !registry || !hit || hit.editor.isDestroyed) return;
     const found = hit.editor.state.doc.textBetween(hit.from, hit.to);
     replaceMatches(hit.editor, [hit], replacement, options.cases);
     // Past what was just written: it may contain what's being searched ("Ana" → "Ana María")
@@ -154,10 +166,10 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
   };
 
   const replaceAll = () => {
-    if (!registry) return;
+    if (waiting || !registry) return;
     const done: Replaced = { count: 0, texts: [] };
     for (const editor of registry.editors()) {
-      const matches = matchesToReplace(editor.state.doc, query, replacement, options);
+      const matches = matchesToReplace(editor.state.doc, searched, replacement, options);
       if (!matches.length) continue;
       replaceMatches(editor, matches, replacement, options.cases);
       done.count += matches.length;
@@ -190,10 +202,15 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
           placeholder={t.find.placeholder}
           aria-label={t.find.placeholder}
           onChange={(e) => { setQuery(e.target.value); setReplaced(null); }}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); move(e.shiftKey ? -1 : 1); } }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            // Still typing: search it now, which goes to the first match
+            if (waiting) setSearched(query); else move(e.shiftKey ? -1 : 1);
+          }}
         />
         <span className="find-bar__count">
-          {query ? (hits.length ? t.find.count(active + 1, hits.length) : t.find.none) : ""}
+          {searched ? (hits.length ? t.find.count(active + 1, hits.length) : t.find.none) : ""}
         </span>
         <IconButton label={t.find.prev} icon={<ChevronUp size={15} />} onClick={() => move(-1)} disabled={!hits.length} tooltipSide="bottom" />
         <IconButton label={t.find.next} icon={<ChevronDown size={15} />} onClick={() => move(1)} disabled={!hits.length} tooltipSide="bottom" />
@@ -211,8 +228,8 @@ export function FindBar({ onOpenChange, loading = false }: { onOpenChange?: (ope
               onChange={(e) => setReplacement(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); replaceOne(); } }}
             />
-            <Button size="sm" onClick={replaceOne} disabled={!hits.length}>{t.find.replace}</Button>
-            <Button size="sm" onClick={replaceAll} disabled={!hits.length || loading}>{t.find.replaceAll}</Button>
+            <Button size="sm" onClick={replaceOne} disabled={!hits.length || waiting}>{t.find.replace}</Button>
+            <Button size="sm" onClick={replaceAll} disabled={!hits.length || loading || waiting}>{t.find.replaceAll}</Button>
           </div>
           <div className="find-bar__options">
             {option("wholeWords", t.find.wholeWords)}

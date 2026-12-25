@@ -112,6 +112,10 @@ share one schema (`schemaExtensions`); `manuscript` adds pagination, grammar and
 whole words, different accents ("Ana" doesn't touch "mañana"). To change text from code use `replaceText`: `tr.insertText` drops the pending
 items and comments that end there.
 
+A book has tens of thousands of matches for a single letter, so typing in the search has to stay cheap: it searches when the typing pauses, the
+text prepared for comparing is kept per paragraph (`foldBlock`), only the texts near the screen have their matches drawn, and
+`ManuscriptFlow` stops bringing in chapters while keys are being pressed.
+
 ### Spelling, grammar and language
 
 - **Language of the text** (`src/model/language.ts`, stored in `bookFormat.language`) belongs to the project and isn't the interface's. It picks the
