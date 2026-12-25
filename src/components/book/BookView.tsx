@@ -114,7 +114,7 @@ export function BookView({ id }: { id: string }) {
                 options={WRITING_FONTS.map((f) => ({ value: f.id, label: f.label, fontFamily: f.css }))} />
             </Field>
             <Field as="div" label={t.manuscript.size}>
-              <Stepper value={bookFormat.size} min={12} max={32} ariaLabel={t.manuscript.size} onChange={(size) => setBookFormat({ size })} />
+              <Stepper value={bookFormat.size} min={12} max={48} ariaLabel={t.manuscript.size} onChange={(size) => setBookFormat({ size })} />
             </Field>
             <Field as="div" label={t.manuscript.lineHeight}>
               <Segmented size="md" ariaLabel={t.manuscript.lineHeight} value={String(bookFormat.lineHeight)}

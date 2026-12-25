@@ -5,9 +5,10 @@ import {
   Asterisk, Baseline, Bold, ChevronDown, CircleDot, Highlighter, Italic, List, ListOrdered, MessageSquareText, Redo2, RemoveFormatting, SpellCheck, Strikethrough,
   TextAlignCenter, TextAlignEnd, TextAlignJustify, TextAlignStart, Underline, Undo2,
 } from "lucide-react";
-import { useT } from "../i18n";
+import { useLocale, useT } from "../i18n";
 import { Checkbox, Popover, Select, Toolbar, ToolbarButton, ToolbarDivider, type SelectOption } from "../ui";
 import { WRITING_FONTS, fontById } from "./fonts";
+import { listedSizes, parseFontSize } from "./fontSize";
 import { useApp } from "../store";
 import { TextMark, markIdsInSelection } from "./markedText";
 import { TEXT_LANGUAGES, type TextLanguage } from "../model/language";
@@ -17,7 +18,6 @@ import { GrammarDialog } from "./GrammarDialog";
 import { useGrammarProblem } from "./grammarClient";
 import { MOD_KEY } from "../lib/platform";
 
-const SIZES = [12, 14, 16, 18, 20, 22, 24, 28, 32, 40];
 /** Text colors designed for both the dark and light themes */
 const TEXT_COLORS = ["#d6b25e", "#e0796b", "#8fbf7a", "#7fb0cf", "#b593d6", "#c9a27e", "#9aa0a6"];
 const HIGHLIGHTS = ["rgba(224,176,98,0.38)", "rgba(127,178,122,0.38)", "rgba(127,169,196,0.38)", "rgba(217,122,108,0.38)", "rgba(179,139,209,0.38)"];
@@ -35,6 +35,7 @@ const ALIGNMENTS = [
  */
 export const FormatToolbar = memo(function FormatToolbar({ editor }: { editor: Editor }) {
   const t = useT();
+  const locale = useLocale();
   const bookFormat = useApp((st) => st.bookFormat);
   const setBookFormat = useApp((st) => st.setBookFormat);
   const spellOn = useSpell((st) => st.on);
@@ -78,7 +79,13 @@ export const FormatToolbar = memo(function FormatToolbar({ editor }: { editor: E
     { value: "", label: fontById(bookFormat.font).label, muted: true, fontFamily: fontById(bookFormat.font).css },
     ...WRITING_FONTS.map((f) => ({ value: f.css, label: f.label, fontFamily: f.css })),
   ];
-  const sizeOptions: SelectOption[] = [{ value: "", label: String(bookFormat.size), muted: true }, ...SIZES.map((n) => ({ value: `${n}px`, label: String(n) }))];
+  const sizeOption = (n: number): SelectOption => ({ value: `${n}px`, label: n.toLocaleString(locale) });
+  const customSize = (typed: string) => { const n = parseFontSize(typed); return n === null ? null : sizeOption(n); };
+  const ownSize = s?.size.endsWith("px") ? parseFloat(s.size) : NaN;
+  const sizeOptions: SelectOption[] = [
+    { value: "", label: bookFormat.size.toLocaleString(locale), muted: true },
+    ...listedSizes(Number.isFinite(ownSize) ? ownSize : null).map(sizeOption),
+  ];
 
   const AlignIcon = ALIGNMENTS.find((a) => a.value === s?.align)?.icon ?? TextAlignStart;
 
@@ -95,7 +102,7 @@ export const FormatToolbar = memo(function FormatToolbar({ editor }: { editor: E
           onChange={(v) => (v ? chain().setFontFamily(v).run() : chain().unsetFontFamily().run())} />
       </div>
       <div className="format-toolbar__select format-toolbar__select--size">
-        <Select size="sm" ariaLabel={t.toolbar.size} value={s?.size ?? ""} options={sizeOptions} searchThreshold={99}
+        <Select size="sm" ariaLabel={t.toolbar.size} value={s?.size ?? ""} options={sizeOptions} custom={customSize} searchPlaceholder={t.toolbar.otherSize}
           onChange={(v) => (v ? chain().setFontSize(v).run() : chain().unsetFontSize().run())} />
       </div>
       <ToolbarDivider />

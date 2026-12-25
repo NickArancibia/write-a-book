@@ -529,6 +529,7 @@ export const es = {
     bookFont: "Fuente del libro",
     size: "Tamaño",
     bookSize: "Tamaño del libro",
+    otherSize: "Escribí otro tamaño",
     underline: "Subrayado",
     strike: "Tachado",
     color: "Color de texto",

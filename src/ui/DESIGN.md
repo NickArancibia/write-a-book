@@ -38,7 +38,7 @@ cards and fields are lighter than the page, and pages of text are the lightest o
 | `Field` + `TextInput` / `TextArea` | forms | bare inputs |
 | `DisplayInput` | large editable titles | |
 | `TextArea appearance="page"` | writing page | |
-| `Select` (with search, hierarchy and `heading` group titles) | picking from a list | native `<select>` |
+| `Select` (with search, hierarchy, `heading` group titles and `custom` values typed by hand) | picking from a list | native `<select>` |
 | `Segmented` | 2–4 mutually exclusive options (language, mode) | radios / select |
 | `Chip`, `Badge` | relations, tags, entity type | |
 | `Modal` (md · lg), `ConfirmDialog` | dialogs | native `alert/confirm` |

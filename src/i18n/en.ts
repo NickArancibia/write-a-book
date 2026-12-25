@@ -521,6 +521,7 @@ export const en: Dict = {
     bookFont: "Book font",
     size: "Size",
     bookSize: "Book size",
+    otherSize: "Type another size",
     underline: "Underline",
     strike: "Strikethrough",
     color: "Text color",

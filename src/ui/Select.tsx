@@ -23,12 +23,14 @@ interface Props {
   emptyLabel?: string;
   /** Shows a search box from this number of options on */
   searchThreshold?: number;
+  /** Accepts values that aren't in the list: turns what's typed in the box on top into an option (null = not valid) */
+  custom?: (typed: string) => SelectOption | null;
   size?: "sm" | "md";
   ariaLabel?: string;
 }
 
 /** Custom dropdown (replaces the native <select>). Keyboard: ↑ ↓ Enter Esc. */
-export function Select({ value, options, onChange, searchPlaceholder = "", emptyLabel = "—", searchThreshold = 8, size = "md", ariaLabel }: Props) {
+export function Select({ value, options, onChange, searchPlaceholder = "", emptyLabel = "—", searchThreshold = 8, custom, size = "md", ariaLabel }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -37,11 +39,15 @@ export function Select({ value, options, onChange, searchPlaceholder = "", empty
   const [rect, setRect] = useState<DOMRect | null>(null);
 
   const current = options.find((o) => o.value === value);
-  const searchable = options.length >= searchThreshold;
+  const searchable = !!custom || options.length >= searchThreshold;
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
-    return q ? options.filter((o) => !o.heading && o.label.toLocaleLowerCase().includes(q)) : options;
-  }, [options, query]);
+    if (!q) return options;
+    const found = options.filter((o) => !o.heading && o.label.toLocaleLowerCase().includes(q));
+    // What was typed goes first, so Enter picks exactly that
+    const typed = custom?.(q);
+    return typed ? [typed, ...found.filter((o) => o.value !== typed.value)] : found;
+  }, [options, query, custom]);
   /** Next selectable option from `i` in direction `dir` (headings are skipped) */
   const step = (i: number, dir: 1 | -1) => {
     for (let k = i + dir; k >= 0 && k < filtered.length; k += dir) if (!filtered[k].heading) return k;
@@ -120,10 +126,11 @@ export function Select({ value, options, onChange, searchPlaceholder = "", empty
           >
             {searchable && (
               <div className="ui-popover__search">
-                <Search size={13} />
+                {!custom && <Search size={13} />}
                 <input
                   value={query}
                   placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder || ariaLabel}
                   onChange={(e) => { setQuery(e.target.value); setActive(0); }}
                 />
               </div>
